@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vencendo Hoje – Confiance</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+:root{--azul:#2A78D6;--branco:#FCFCFB;--bg:#F2F5F9;--card:#fff;--txt:#1d2433;--mut:#6b7486;--ok:#14a44d;--warn:#FFBE02;--bad:#d93025;--bd:#dfe4ec}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+header{background:var(--azul);color:var(--branco);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+header h1{margin:0;font-size:20px;font-weight:600}
+header .sub{font-size:12px;opacity:.9}
+main{padding:18px 24px;max-width:1500px;margin:0 auto}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:16px}
+.box h2{margin:0 0 12px;font-size:15px;color:var(--azul);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.load{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.load{grid-template-columns:1fr}}
+.step{border:1px dashed #b9c6da;border-radius:8px;padding:12px}
+.step b{display:block;margin-bottom:6px}
+.step small{color:var(--mut);display:block;margin-bottom:8px}
+textarea{width:100%;height:110px;font-family:Consolas,monospace;font-size:12px;border:1px solid var(--bd);border-radius:6px;padding:6px}
+.btn{background:var(--azul);color:var(--branco);border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:13px}
+.btn:hover{filter:brightness(1.08)}
+.btn.sec{background:#fff;color:var(--azul);border:1px solid var(--azul)}
+.btn.red{background:#fff;color:var(--bad);border:1px solid var(--bad)}
+.st{font-size:12px;margin-top:6px;color:var(--mut)}
+.st.ok{color:var(--ok)}.st.err{color:var(--bad)}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+@media(max-width:1100px){.top{grid-template-columns:1fr}#cards{grid-template-columns:repeat(3,1fr)!important}}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:#fff;border:1px solid var(--bd);border-left:5px solid var(--azul);border-radius:8px;padding:12px;cursor:pointer;transition:.15s}
+.card:hover{box-shadow:0 2px 10px rgba(42,120,214,.18)}
+.card.sel{outline:2px solid var(--azul)}
+.card .l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
+.card .v{font-size:28px;font-weight:700;margin-top:4px}
+.card .p{font-size:12px;color:var(--mut)}
+.card.bad{border-left-color:var(--bad)}.card.bad .v{color:var(--bad)}
+.card.ok{border-left-color:var(--ok)}.card.ok .v{color:var(--ok)}
+.card.warn{border-left-color:var(--warn)}
+.meta{margin-top:12px;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:12px}
+.bar{height:14px;background:#e6ebf2;border-radius:7px;position:relative;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--azul);border-radius:7px}
+.bar s{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--ok)}
+.chart .row{display:grid;grid-template-columns:200px 1fr 50px;align-items:center;gap:8px;margin:6px 0;cursor:pointer;padding:2px 4px;border-radius:4px}
+.chart .row:hover,.chart .row.sel{background:#eaf2fc}
+.chart .nm{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chart .b{height:20px;background:var(--azul);border-radius:3px;min-width:2px}
+.chart .row.falta .b{background:var(--bad)}
+.chart .q{font-weight:700;text-align:right}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{background:var(--azul);color:var(--branco);padding:7px 8px;text-align:left;position:sticky;top:0;cursor:pointer;white-space:nowrap;user-select:none}
+th:after{content:" ⇅";opacity:.5;font-size:10px}
+td{padding:6px 8px;border-bottom:1px solid #edf0f5;white-space:nowrap}
+tr:nth-child(even) td{background:#f8fafd}
+tr.falta td{background:#fde2e0!important}
+.tw{max-height:560px;overflow:auto;border:1px solid var(--bd);border-radius:6px}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;background:var(--azul);color:var(--branco)}
+.badge.ent{background:var(--ok)}.badge.falta{background:var(--bad)}.badge.troca{background:var(--warn);color:#1d2433}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools input,.tools select{padding:7px 9px;border:1px solid var(--bd);border-radius:6px;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+.pv td.num,.pv th.num{text-align:right}
+#tCid th,#tCid td,#tCid th.num,#tCid td.num{text-align:center}
+.pv th{cursor:default}.pv th:after{content:""}
+.pv tr.tot td{font-weight:700;background:#dbe8f8!important}
+.alert{background:#fff8e1;border:1px solid #ffe08a;border-radius:8px;padding:10px 12px;font-size:12.5px;margin-bottom:12px}
+.alert ul{margin:4px 0 0 18px;padding:0}
+.hidden{display:none}
+th.nosort{cursor:default}th.nosort:after{content:""}
+.ns{background:#00868B;color:#fff;border-radius:10px;padding:16px;margin-bottom:16px}
+.ns h2{color:#fff}
+.ns .big{font-size:44px;font-weight:800;line-height:1}
+.ns .nbar{height:10px;background:#055f63;border-radius:5px;margin:10px 0 8px;overflow:hidden}
+.ns .nbar i{display:block;height:100%;background:#f2f7f7;border-radius:5px}
+.ns .pill{display:inline-block;background:rgba(255,255,255,.18);border-radius:12px;padding:3px 10px;font-size:12px;font-weight:600}
+.ns table{margin-top:10px;font-size:13px}
+.ns th{background:transparent;color:#d7f0f0;border-bottom:1px solid rgba(255,255,255,.35);cursor:default}
+.ns th:after{content:""}
+.ns td{border-bottom:1px solid rgba(255,255,255,.18);background:transparent!important;color:#fff}
+.ns tr.tot td{font-weight:700}
+.ns .foot{font-size:12px;opacity:.9;margin-top:8px}
+.ns .seg{display:flex;gap:4px;flex-wrap:wrap}
+.ns .seg button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:14px;padding:4px 10px;font-size:12px;cursor:pointer}
+.ns .seg button.on{background:#fff;color:#00868B;font-weight:700}
+.ns tbody tr{cursor:pointer}.ns tbody tr:hover td{background:rgba(255,255,255,.12)!important}
+.ns tbody tr.sel td{background:rgba(255,255,255,.28)!important}
+.chart .row.tot{cursor:default;border-top:2px solid var(--bd);margin-top:8px;padding-top:8px}
+.chart .row.tot:hover{background:none}
+.clk tbody tr:not(.tot){cursor:pointer}
+.clk tbody tr:not(.tot):hover td{background:#eaf2fc}
+.clk tbody tr.sel td{background:#cfe2f8!important}
+.sub2{margin-top:14px;border-top:2px solid var(--azul);padding-top:10px}
+.sub2 h3{margin:0 0 8px;font-size:14px;color:var(--azul);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+
+.toast{position:fixed;bottom:20px;right:20px;background:#1d2433;color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1}
+.empty{color:var(--mut);text-align:center;padding:30px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Pedidos Vencendo Hoje – Confiance</h1><div class="sub">Cruzamento da lista de vencendo hoje com a base do sistema (Last Mile)</div></div>
+  <div class="sub" id="hdrInfo">Nenhuma base carregada</div>
+</header>
+<main>
+
+<section class="box" id="loadBox">
+  <h2>1. Carregar dados do dia <span><button class="btn red" id="btnClear">Limpar dados</button></span></h2>
+  <div class="load">
+    <div class="step">
+      <b>Base do sistema (BD Confiance)</b>
+      <small>Arquivo exportado do sistema (.xls / .xlsx / .csv). Precisa ter as colunas <i>Pedido</i> e <i>Tipo</i>.</small>
+      <input type="file" id="fBase" accept=".xls,.xlsx,.csv">
+      <div class="st" id="stBase"></div>
+    </div>
+    <div class="step">
+      <b>Pedidos vencendo hoje</b>
+      <small>Cole os pedidos copiados do Excel (coluna PEDIDO e, se tiver, CIDADE ao lado) <u>ou</u> carregue a planilha.</small>
+      <textarea id="taPed" placeholder="1202613801&#9;GOIANIA&#10;1202643282&#9;GOIANIA&#10;..."></textarea>
+      <div class="tools" style="margin-top:8px">
+        <button class="btn" id="btnPed">Usar pedidos colados</button>
+        <span style="color:var(--mut)">ou</span>
+        <input type="file" id="fPed" accept=".xls,.xlsx,.csv">
+      </div>
+      <div class="st" id="stPed"></div>
+    </div>
+  </div>
+</section>
+
+<div id="dash" class="hidden">
+<div id="alerts"></div>
+<section class="top">
+  <div class="ns" id="nsBox">
+    <h2>Visão NS – vencendo hoje <span class="seg" id="nsSeg">
+      <button data-img="nsBox" style="border-style:dashed">Imagem (WhatsApp)</button></span></h2>
+    <div id="nsBody"></div>
+  </div>
+  <div class="box" id="chartBox">
+    <h2>Quantidade por status – vencendo hoje <span style="font-size:11px;color:var(--mut);font-weight:400">clique para filtrar</span></h2>
+    <div class="chart" id="chart"></div>
+  </div>
+</section>
+<section class="box hidden" id="nsDetBox">
+  <h2><span id="nsDetTit"></span><span class="tools"><button class="btn sec" data-img="nsDetBox">Enviar imagem (WhatsApp)</button><button class="btn sec" id="nsDetXls">Exportar Excel</button><button class="btn red" id="nsDetClose">Fechar</button></span></h2>
+  <div class="tw"><table id="tNsDet"></table></div>
+</section>
+<section class="box" id="resumoBox">
+  <h2>2. Resumo <button class="btn sec" data-img="resumoBox">Enviar imagem (WhatsApp)</button></h2>
+  <div class="cards" id="cards" style="grid-template-columns:repeat(6,1fr)"></div>
+  <div class="meta" id="metaBox"></div>
+</section>
+
+<section class="grid2">
+  <div class="box" id="cidBox">
+    <h2>Por cidade <button class="btn sec" data-img="cidBox">Enviar imagem (WhatsApp)</button></h2>
+    <div class="tw" style="max-height:420px"><table class="pv" id="tCid"></table></div>
+  </div>
+  <div class="box" id="entBox">
+    <h2>Pendentes por entregador <button class="btn sec" data-img="entBox">Enviar imagem (WhatsApp)</button></h2>
+    <div class="st" style="margin:-4px 0 8px">Clique em um entregador para ver os pedidos.</div>
+    <div class="tw" style="max-height:420px"><table class="pv clk" id="tEnt"></table></div>
+  </div>
+</section>
+<section class="box hidden" id="entDetBox">
+  <h2><span id="entDetTit"></span><span class="tools"><button class="btn sec" data-img="entDetBox">Enviar imagem (WhatsApp)</button><button class="btn sec" id="entDetXls">Exportar Excel</button><button class="btn red" id="entDetClose">Fechar</button></span></h2>
+  <div class="tw"><table id="tEntDet"></table></div>
+</section>
+
+
+<section class="box" id="detBox">
+  <h2>3. Detalhe dos pedidos <span class="tools">
+    <input id="q" placeholder="Buscar pedido, entregador, cidade...">
+    <select id="fSt"><option value="">Todos os status</option></select>
+    <button class="btn sec" id="btnXls">Exportar Excel</button>
+  </span></h2>
+  <div class="st" id="detInfo" style="margin:-4px 0 8px"></div>
+  <div class="tw"><table id="tDet"></table></div>
+</section>
+</div>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const META=0.96;
+const K_BASE='vhConf_base', K_PED='vhConf_ped';
+const ENTREGUE=t=>/entrega realizada/i.test(t||'');
+// Regra: "Troca de transportadora" ou "Saiu para Entrega" com motorista na coluna Entregador = Em rota de entrega
+const temMotorista=e=>{const n=norm(e);return !!n&&!/^base\b/.test(n)&&n!=='-'};
+const statusAj=b=>{const t=b.tipo||'(sem status)';return /troca de transportadora|saiu para entrega/i.test(t)&&temMotorista(b.entregador)?'Em rota de entrega':t};
+const FALTA='NÃO ESTÁ NO BD';
+let BASE=null, PED=null, filtroStatus='', sortCol=null, sortAsc=true;
+
+const $=id=>document.getElementById(id);
+const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLowerCase();
+const key=v=>{let s=String(v??'').trim().replace(/\s/g,'');if(/^\d+\.0+$/.test(s))s=s.replace(/\.0+$/,'');if(/^\d+(\.\d+)?e\+\d+$/i.test(s))s=Number(s).toFixed(0);return s;};
+const fmt=n=>n.toLocaleString('pt-BR');
+const pct=(a,b)=>b?(a/b*100).toFixed(2).replace('.',',')+'%':'–';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Não foi possível salvar no navegador (arquivo grande demais).')}}
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+
+function readFile(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>{try{const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array',raw:false});const ws=wb.Sheets[wb.SheetNames[0]];res({name:wb.SheetNames[0],rows:XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''})})}catch(err){rej(err)}};r.onerror=rej;r.readAsArrayBuffer(file)})}
+
+// ---------- BASE ----------
+const COLS={pedido:['pedido'],cliente:['pedido cliente'],tipo:['tipo','status'],entregador:['entregador'],captura:['data de captura'],process:['data de processamento'],romaneio:['romaneio'],nf:['nota fiscal'],cidade:['cidade','municipio','cidade destinatario','cidade destino','cidade de entrega','cidade entrega']};
+function parseBase(rows,fname){
+  let h=-1;
+  for(let i=0;i<Math.min(rows.length,15);i++){if(rows[i].some(c=>norm(c)==='pedido')){h=i;break}}
+  if(h<0) throw new Error('Não encontrei a coluna "Pedido" no cabeçalho.');
+  const hd=rows[h].map(norm), idx={};
+  for(const k in COLS){idx[k]=-1;for(const n of COLS[k]){const j=hd.indexOf(n);if(j>=0){idx[k]=j;break}}}
+  if(idx.tipo<0) throw new Error('Não encontrei a coluna "Tipo" no cabeçalho.');
+  const map={};let dup=0,n=0;
+  for(let i=h+1;i<rows.length;i++){const r=rows[i];const p=key(r[idx.pedido]);if(!p)continue;n++;
+    const o={};for(const k in idx)o[k]=idx[k]>=0?String(r[idx[k]]??'').trim():'';
+    if(map[p])dup++;map[p]=o;}
+  return {map,linhas:n,dup,arquivo:fname,carregado:new Date().toLocaleString('pt-BR'),faltando:Object.keys(idx).filter(k=>idx[k]<0&&k!=='cidade')};
+}
+$('fBase').onchange=async e=>{const f=e.target.files[0];if(!f)return;const st=$('stBase');
+  try{const {rows}=await readFile(f);BASE=parseBase(rows,f.name);save(K_BASE,BASE);
+    st.className='st ok';st.textContent=`✔ ${f.name}: ${fmt(BASE.linhas)} linhas (${fmt(Object.keys(BASE.map).length)} pedidos).`;render();}
+  catch(err){st.className='st err';st.textContent='✖ '+err.message;}
+  e.target.value='';};
+
+// ---------- PEDIDOS ----------
+function parsePed(rows){
+  let hi=-1,cP=0,cC=1;
+  for(let i=0;i<Math.min(rows.length,10);i++){const n=rows[i].map(norm);const p=n.findIndex(x=>x==='pedidos'||x==='pedido');if(p>=0){hi=i;cP=p;const c=n.indexOf('cidade');cC=c>=0?c:-1;break}}
+  const list=[],seen=new Set();let dup=0,inv=0;
+  for(let i=hi+1;i<rows.length;i++){const r=rows[i];const p=key(r[cP]);if(!p)continue;
+    if(!/^\d+$/.test(p)){inv++;continue}
+    if(seen.has(p)){dup++;continue}seen.add(p);
+    list.push({pedido:p,cidade:cC>=0?String(r[cC]??'').trim().toUpperCase():''});}
+  return {list,dup,inv,carregado:new Date().toLocaleString('pt-BR')};
+}
+function setPed(rows,origem){const st=$('stPed');PED=parsePed(rows);
+  if(!PED.list.length){st.className='st err';st.textContent='✖ Nenhum pedido válido encontrado.';PED=null;return}
+  PED.origem=origem;save(K_PED,PED);st.className='st ok';
+  st.textContent=`✔ ${fmt(PED.list.length)} pedidos carregados (${origem})`+(PED.dup?` · ${PED.dup} repetidos ignorados`:'')+(PED.inv?` · ${PED.inv} linhas inválidas ignoradas`:'');
+  render();}
+$('btnPed').onclick=()=>{const t=$('taPed').value;if(!t.trim()){toast('Cole os pedidos primeiro.');return}
+  setPed(t.split(/\r?\n/).map(l=>l.split(/\t|;/)),'colados');};
+$('fPed').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{const {rows}=await readFile(f);setPed(rows,f.name)}catch(err){$('stPed').className='st err';$('stPed').textContent='✖ '+err.message}
+  e.target.value='';};
+$('btnClear').onclick=()=>{if(!confirm('Apagar a base e os pedidos carregados neste navegador?'))return;
+  localStorage.removeItem(K_BASE);localStorage.removeItem(K_PED);BASE=PED=null;$('stBase').textContent=$('stPed').textContent='';$('taPed').value='';render();};
+
+// ---------- CRUZAMENTO ----------
+function cruzar(){
+  return PED.list.map(p=>{const b=BASE.map[p.pedido];
+    return b?{pedido:p.pedido,cidade:p.cidade||(b.cidade||'').toUpperCase(),situacao:'NO BD',status:statusAj(b),tipoOrig:b.tipo||'',entregador:b.entregador,captura:b.captura,romaneio:b.romaneio,nf:b.nf,cliente:b.cliente}
+            :{pedido:p.pedido,cidade:p.cidade,situacao:FALTA,status:FALTA,entregador:'',captura:'',romaneio:'',nf:'',cliente:''};});
+}
+let DADOS=[];
+function render(){
+  const info=[];if(BASE)info.push('Base: '+BASE.arquivo+' ('+BASE.carregado+')');if(PED)info.push('Pedidos: '+PED.carregado);
+  $('hdrInfo').textContent=info.join(' · ')||'Nenhuma base carregada';
+  if(BASE&&!$('stBase').textContent){$('stBase').className='st ok';$('stBase').textContent=`✔ ${BASE.arquivo}: ${fmt(BASE.linhas)} linhas (salvo no navegador).`}
+  if(PED&&!$('stPed').textContent){$('stPed').className='st ok';$('stPed').textContent=`✔ ${fmt(PED.list.length)} pedidos (salvo no navegador).`}
+  if(!BASE||!PED){$('dash').classList.add('hidden');return}
+  $('dash').classList.remove('hidden');
+  DADOS=cruzar();
+  const tot=DADOS.length, falta=DADOS.filter(d=>d.situacao===FALTA).length, nobd=tot-falta;
+  const ent=DADOS.filter(d=>ENTREGUE(d.status)).length, pend=nobd-ent;
+  const troca=DADOS.filter(d=>/troca de transportadora/i.test(d.status)).length;
+  const aus=DADOS.filter(d=>/ausente|tentativa|recus|insucesso|devol/i.test(d.status)).length;
+  // alertas
+  const al=[];
+  if(BASE.faltando.length)al.push('Colunas não encontradas na base: '+BASE.faltando.join(', ')+'.');
+  if(BASE.dup)al.push(`${BASE.dup} pedido(s) repetido(s) na base do sistema: foi considerada a última linha de cada um.`);
+  if(PED.dup)al.push(`${PED.dup} pedido(s) repetido(s) na lista de vencendo hoje foram contados uma vez só.`);
+  $('alerts').innerHTML=al.length?`<div class="alert"><b>Atenção na base:</b><ul>${al.map(a=>'<li>'+esc(a)+'</li>').join('')}</ul></div>`:'';
+  // cards
+  const C=[['Vencendo hoje',tot,'',''],['Estão no BD',nobd,pct(nobd,tot)+' do total','__NOBD'],['Não estão no BD',falta,pct(falta,tot)+' do total',FALTA,'bad'],
+           ['Entregues',ent,pct(ent,tot)+' do total','__ENT','ok'],['Vencendo hoje não entregues',pend,pct(pend,tot)+' dos vencendo hoje','__PEND','warn'],
+           ['Troca transp. sem motorista',troca,pct(troca,tot)+' dos vencendo hoje','__TROCA','warn']];
+  $('cards').innerHTML=C.map(c=>`<div class="card ${c[4]||''} ${filtroStatus===c[3]&&c[3]?'sel':''}" data-f="${esc(c[3])}"><div class="l">${c[0]}</div><div class="v">${fmt(c[1])}</div><div class="p">${c[2]||'&nbsp;'}</div></div>`).join('');
+  document.querySelectorAll('.card').forEach(el=>el.onclick=()=>setFiltro(el.dataset.f));
+  const pe=tot?ent/tot:0;
+  $('metaBox').innerHTML=`<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><b>% entregue sobre o vencendo hoje: <span style="color:${pe>=META?'var(--ok)':'var(--bad)'}">${pct(ent,tot)}</span></b><span>Meta NS: <b>96,00%</b> · faltam <b>${fmt(Math.max(0,Math.ceil(META*tot)-ent))}</b> entregas para a meta</span></div>
+   <div class="bar"><i style="width:${Math.min(100,pe*100)}%"></i><s style="left:calc(${META*100}% - 1px)"></s></div>
+   <div class="st">Parcial: considera a situação da base no horário em que foi exportada. Entregue = status "Entrega Realizada…".</div>`;
+  // chart
+  const cnt={};DADOS.forEach(d=>cnt[d.status]=(cnt[d.status]||0)+1);
+  const arr=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);const mx=arr.length?arr[0][1]:1;
+  $('chart').innerHTML=arr.map(([s,q])=>`<div class="row ${s===FALTA?'falta':''} ${filtroStatus===s?'sel':''}" data-f="${esc(s)}" title="${esc(s)}"><div class="nm">${esc(s)}</div><div><div class="b" style="width:${q/mx*100}%"></div></div><div class="q">${q}</div></div>`).join('');
+  $('chart').innerHTML+=`<div class="row tot"><div class="nm"><b>TOTAL GERAL</b></div><div></div><div class="q">${fmt(tot)}</div></div>`;
+  document.querySelectorAll('.chart .row:not(.tot)').forEach(el=>el.onclick=()=>setFiltro(el.dataset.f));
+  renderNS();
+  const sel=$('fSt');sel.innerHTML='<option value="">Todos os status</option>'+arr.map(([s])=>`<option ${filtroStatus===s?'selected':''}>${esc(s)}</option>`).join('');
+  // cidade
+  const cid={};DADOS.forEach(d=>{const c=d.cidade||'(sem cidade)';cid[c]=cid[c]||{t:0,e:0,p:0,f:0};cid[c].t++;if(d.situacao===FALTA)cid[c].f++;else if(ENTREGUE(d.status))cid[c].e++;else cid[c].p++;});
+  const ca=Object.entries(cid).sort((a,b)=>b[1].t-a[1].t);
+  $('tCid').innerHTML=`<thead><tr><th>Cidade</th><th class="num">Vencendo</th><th class="num">Entregues</th><th class="num">Pendentes</th><th class="num">Não no BD</th><th class="num">% entregue</th></tr></thead><tbody>`+
+    ca.map(([c,v])=>`<tr><td>${esc(c)}</td><td class="num">${v.t}</td><td class="num">${v.e}</td><td class="num">${v.p}</td><td class="num" style="${v.f?'color:var(--bad);font-weight:700':''}">${v.f}</td><td class="num">${pct(v.e,v.t)}</td></tr>`).join('')+
+    `<tr class="tot"><td>Total</td><td class="num">${tot}</td><td class="num">${ent}</td><td class="num">${pend}</td><td class="num">${falta}</td><td class="num">${pct(ent,tot)}</td></tr></tbody>`;
+  // entregador
+  const en={};DADOS.filter(d=>d.situacao!==FALTA&&!ENTREGUE(d.status)).forEach(d=>{const n=d.entregador||'(sem entregador)';en[n]=en[n]||{t:0,s:{}};en[n].t++;en[n].s[d.status]=(en[n].s[d.status]||0)+1;});
+  const ea=Object.entries(en).sort((a,b)=>b[1].t-a[1].t);
+  $('tEnt').innerHTML=ea.length?`<thead><tr><th>Entregador</th><th>Status</th><th class="num">Pendentes</th></tr></thead><tbody>`+
+    ea.map(([n,v])=>`<tr data-e="${esc(n)}" class="${entSel===n?'sel':''}"><td><b>${esc(n)}</b></td><td>${Object.entries(v.s).map(([s,q])=>esc(s)+' ('+q+')').join(', ')}</td><td class="num"><b>${v.t}</b></td></tr>`).join('')+
+    `<tr class="tot"><td>Total</td><td></td><td class="num">${pend}</td></tr></tbody>`:'<tr><td class="empty">Nenhum pedido pendente no BD.</td></tr>';
+  document.querySelectorAll('#tEnt tbody tr[data-e]').forEach(tr=>tr.onclick=()=>{entSel=(entSel===tr.dataset.e?'':tr.dataset.e);render();if(entSel)$('entDetBox').scrollIntoView({behavior:'smooth',block:'start'})});
+  renderEntDet();
+  renderDet();
+}
+// ---------- entregador selecionado ----------
+let entSel='';
+const ECOLS=[['pedido','Pedido'],['cliente','Pedido Cliente'],['cidade','Cidade'],['status','Status (Tipo)'],['captura','Data Captura'],['romaneio','Romaneio'],['nf','Nota Fiscal']];
+function entRows(){return DADOS.filter(d=>d.situacao!==FALTA&&!ENTREGUE(d.status)&&(d.entregador||'(sem entregador)')===entSel)}
+function tabela(cols,rows){return `<thead><tr>${cols.map(c=>`<th class="nosort">${c[1]}</th>`).join('')}</tr></thead><tbody>`+(rows.length?rows.map(d=>`<tr>${cols.map(([k])=>`<td>${k==='status'?badgeS(d[k]):esc(d[k])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="empty">Nenhum pedido.</td></tr>`)+'</tbody>'}
+function badgeS(s){return `<span class="badge ${s===FALTA?'falta':ENTREGUE(s)?'ent':/troca/i.test(s)?'troca':''}">${esc(s)}</span>`}
+function renderEntDet(){
+  const box=$('entDetBox');if(!entSel){box.classList.add('hidden');return}
+  const r=entRows();if(!r.length){entSel='';box.classList.add('hidden');return}
+  box.classList.remove('hidden');
+  $('entDetTit').textContent=`Pedidos pendentes – ${entSel} (${r.length})`;
+  $('tEntDet').innerHTML=tabela(ECOLS,r);
+}
+$('entDetClose').onclick=()=>{entSel='';render()};
+$('entDetXls').onclick=()=>xls(ECOLS,entRows(),'Pendentes_'+entSel.replace(/[^\w]+/g,'_'));
+function xls(cols,rows,nome){const aoa=[cols.map(c=>c[1])].concat(rows.map(d=>cols.map(([k])=>String(d[k]??''))));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),'Pedidos');
+  const d=new Date();XLSX.writeFile(wb,`${nome}_${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.xlsx`);}
+// ---------- não vencendo hoje (removido do relatório) ----------
+function naoRows(){const s=new Set(PED.list.map(p=>p.pedido));return Object.entries(BASE.map).filter(([k])=>!s.has(k)).map(([k,b])=>({pedido:k,cidade:(b.cidade||'').toUpperCase(),status:statusAj(b),tipoOrig:b.tipo||'',entregador:b.entregador,captura:b.captura,romaneio:b.romaneio,nf:b.nf,cliente:b.cliente}))}
+// ---------- visão NS ----------
+let nsVis='hoje';
+document.querySelectorAll('#nsSeg button[data-v]').forEach(b=>b.onclick=()=>{nsVis=b.dataset.v;document.querySelectorAll('#nsSeg button[data-v]').forEach(x=>x.classList.toggle('on',x===b));renderNS()});
+function renderNS(){
+  let rows,fora=0,nome;
+  if(nsVis==='hoje'){rows=DADOS.filter(d=>d.situacao!==FALTA);fora=DADOS.length-rows.length;nome='pedidos vencendo hoje'}
+  else if(nsVis==='nao'){rows=naoRows();nome='pedidos que não vencem hoje'}
+  else{rows=Object.entries(BASE.map).map(([k,b])=>({pedido:k,cidade:(b.cidade||'').toUpperCase(),status:statusAj(b),tipoOrig:b.tipo||'',entregador:b.entregador,captura:b.captura,romaneio:b.romaneio,nf:b.nf,cliente:b.cliente}));nome='base completa do sistema'}
+  NSROWS=rows;NSNOME=nome;
+  const t=rows.length,ent=rows.filter(d=>ENTREGUE(d.status)).length,p=t?ent/t:0;
+  const need=Math.ceil(META*t-1e-9),dif=ent-need;
+  const c={};rows.forEach(d=>c[d.status]=(c[d.status]||0)+1);
+  const a=Object.entries(c).sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0],'pt-BR'));
+  $('nsBody').innerHTML=`<div class="big">${pct(ent,t)}</div><div class="nbar"><i style="width:${Math.min(100,p*100)}%"></i></div>
+   <span class="pill">${t?(dif>=0?`Meta batida · folga de ${dif} entrega(s)`:`Abaixo da meta · faltam ${-dif} entrega(s) para 96,00%`):'Sem pedidos'}</span>
+   <table><thead><tr><th>Status</th><th class="num" style="text-align:right">Qtd</th><th class="num" style="text-align:right">% base</th></tr></thead><tbody>`+
+   a.map(([s,q])=>`<tr data-s="${esc(s)}" class="${nsSel===s?'sel':''}"><td>${esc(s)}</td><td style="text-align:right">${fmt(q)}</td><td style="text-align:right">${pct(q,t)}</td></tr>`).join('')+
+   `<tr class="tot ${nsSel==='__ALL'?'sel':''}" data-s="__ALL"><td>Base do NS</td><td style="text-align:right">${fmt(t)}</td><td style="text-align:right">${t?'100%':'–'}</td></tr></tbody></table>
+   <div class="foot">Base: ${nome}. Entregue = status "Entrega Realizada…". Troca de transportadora e Saiu para Entrega com motorista contam como Em rota.${nsVis==='hoje'?` ${fora} pedido(s) vencendo hoje sem informações (fora da base do sistema).`:''}</div>`;
+  document.querySelectorAll('#nsBody tbody tr[data-s]').forEach(tr=>tr.onclick=()=>{nsSel=(nsSel===tr.dataset.s?'':tr.dataset.s);renderNS();if(nsSel)$('nsDetBox').scrollIntoView({behavior:'smooth',block:'start'})});
+  renderNsDet();
+}
+let NSROWS=[],NSNOME='',nsSel='';
+const NSCOLS=()=>[['pedido','Pedido'],['cliente','Pedido Cliente'],['cidade','Cidade']].concat([['status','Status (Tipo)'],['entregador','Entregador'],['captura','Data Captura'],['romaneio','Romaneio'],['nf','Nota Fiscal']]);
+function nsDetRows(){return nsSel==='__ALL'?NSROWS:NSROWS.filter(d=>d.status===nsSel)}
+function renderNsDet(){const box=$('nsDetBox');if(!nsSel){box.classList.add('hidden');return}
+  const r=nsDetRows();if(!r.length){nsSel='';box.classList.add('hidden');return}
+  box.classList.remove('hidden');
+  $('nsDetTit').textContent=`Visão NS – ${nsSel==='__ALL'?'todos os status':nsSel} · ${NSNOME} (${r.length})`;
+  $('tNsDet').innerHTML=tabela(NSCOLS(),r);}
+$('nsDetClose').onclick=()=>{nsSel='';renderNS()};
+$('nsDetXls').onclick=()=>xls(NSCOLS(),nsDetRows(),'VisaoNS_'+(nsSel==='__ALL'?'todos':nsSel).replace(/[^\w]+/g,'_'));
+function setFiltro(f){filtroStatus=(filtroStatus===f?'':f);render();if(filtroStatus)$('detBox').scrollIntoView({behavior:'smooth'})}
+$('fSt').onchange=e=>{filtroStatus=e.target.value;render()};
+$('q').oninput=()=>renderDet();
+
+const DCOLS=[['pedido','Pedido'],['cliente','Pedido Cliente'],['cidade','Cidade'],['situacao','Situação'],['status','Status (Tipo)'],['entregador','Entregador'],['captura','Data Captura'],['romaneio','Romaneio'],['nf','Nota Fiscal'],['tipoOrig','Tipo no sistema']];
+function filtrados(){
+  const q=norm($('q').value);
+  let r=DADOS.filter(d=>{
+    if(filtroStatus==='__NOBD'&&d.situacao===FALTA)return false;
+    if(filtroStatus==='__ENT'&&!ENTREGUE(d.status))return false;
+    if(filtroStatus==='__PEND'&&(d.situacao===FALTA||ENTREGUE(d.status)))return false;
+    if(filtroStatus==='__TROCA'&&!/troca de transportadora/i.test(d.status))return false;
+    if(filtroStatus&&!filtroStatus.startsWith('__')&&d.status!==filtroStatus)return false;
+    if(q&&!DCOLS.some(([k])=>norm(d[k]).includes(q)))return false;return true;});
+  if(sortCol){r=[...r].sort((a,b)=>{const x=a[sortCol]||'',y=b[sortCol]||'';const c=/^\d+$/.test(x)&&/^\d+$/.test(y)?(+x)-(+y):x.localeCompare(y,'pt-BR');return sortAsc?c:-c})}
+  else r=[...r].sort((a,b)=>(a.situacao===FALTA?0:ENTREGUE(a.status)?2:1)-(b.situacao===FALTA?0:ENTREGUE(b.status)?2:1));
+  return r;
+}
+const NOMEF={'__NOBD':'Estão no BD','__ENT':'Entregues','__PEND':'Vencendo hoje não entregues','__TROCA':'Troca transp. sem motorista'};
+function renderDet(){
+  const r=filtrados();
+  $('detInfo').innerHTML=`${fmt(r.length)} pedido(s)`+(filtroStatus?` · filtro: <b>${esc(NOMEF[filtroStatus]||filtroStatus)}</b> <a href="#" id="lnkLimpa">limpar filtro</a>`:'');
+  const l=$('lnkLimpa');if(l)l.onclick=e=>{e.preventDefault();filtroStatus='';render()};
+  const badge=s=>`<span class="badge ${s===FALTA?'falta':ENTREGUE(s)?'ent':/troca/i.test(s)?'troca':''}">${esc(s)}</span>`;
+  $('tDet').innerHTML=`<thead><tr>${DCOLS.map(([k,n])=>`<th data-k="${k}">${n}${sortCol===k?(sortAsc?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>`+
+    (r.length?r.map(d=>`<tr class="${d.situacao===FALTA?'falta':''}">${DCOLS.map(([k])=>`<td>${k==='status'?badge(d[k]):esc(d[k])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${DCOLS.length}" class="empty">Nenhum pedido.</td></tr>`)+'</tbody>';
+  document.querySelectorAll('#tDet th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortCol===k)sortAsc=!sortAsc;else{sortCol=k;sortAsc=true}renderDet()});
+}
+$('btnXls').onclick=()=>{
+  const r=filtrados();const aoa=[DCOLS.map(c=>c[1])].concat(r.map(d=>DCOLS.map(([k])=>k==='pedido'||k==='cliente'?String(d[k]):d[k])));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),'Vencendo Hoje');
+  const d=new Date();XLSX.writeFile(wb,`Vencendo_Hoje_Confiance_${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.xlsx`);};
+
+// imagem WhatsApp
+document.querySelectorAll('[data-img]').forEach(b=>b.onclick=async()=>{
+  const el=$(b.dataset.img);const btns=el.querySelectorAll('button');btns.forEach(x=>x.style.visibility='hidden');
+  const tws=el.querySelectorAll('.tw');tws.forEach(t=>{t.dataset.mh=t.style.maxHeight;t.style.maxHeight='none';t.style.overflow='visible'});
+  try{const cv=await html2canvas(el,{backgroundColor:'#ffffff',scale:2});
+    cv.toBlob(async blob=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('Imagem copiada! Cole no WhatsApp (Ctrl+V).')}
+      catch(e){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vencendo_hoje.png';a.click();toast('Imagem baixada para enviar no WhatsApp.')}});}
+  finally{btns.forEach(x=>x.style.visibility='');tws.forEach(t=>{t.style.maxHeight=t.dataset.mh;t.style.overflow=''})}
+});
+
+BASE=load(K_BASE);PED=load(K_PED);render();
+</script>
+</body>
+</html>
