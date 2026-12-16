@@ -20,6 +20,7 @@ main{padding:18px 24px;max-width:1500px;margin:0 auto}
 @media(max-width:900px){.load{grid-template-columns:1fr}}
 .step{border:1px dashed #b9c6da;border-radius:8px;padding:12px}
 .step b{display:block;margin-bottom:6px}
+.step small b{display:inline;margin:0}
 .step small{color:var(--mut);display:block;margin-bottom:8px}
 textarea{width:100%;height:110px;font-family:Consolas,monospace;font-size:12px;border:1px solid var(--bd);border-radius:6px;padding:6px}
 .btn{background:var(--azul);color:var(--branco);border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:13px}
@@ -115,13 +116,16 @@ th.nosort{cursor:default}th.nosort:after{content:""}
     <div class="step">
       <b>Base do sistema (BD Confiance)</b>
       <small>Arquivo exportado do sistema (.xls / .xlsx / .csv). Precisa ter as colunas <i>Pedido</i> e <i>Tipo</i>.</small>
-      <input type="file" id="fBase" accept=".xls,.xlsx,.csv">
+      <input type="file" id="fBase" accept=".xls,.xlsx,.xlsm,.xlsb,.csv,.txt,.html,.htm">
+      <small style="margin-top:10px">Se o arquivo der erro: abra a base no Excel, clique em A1, <b>Ctrl+A</b>, <b>Ctrl+C</b> e cole aqui (com o cabeçalho).</small>
+      <textarea id="taBase" style="height:70px" placeholder="Pedido&#9;Pedido Cliente&#9;...&#9;Entregador&#9;Tipo"></textarea>
+      <div class="tools" style="margin-top:8px"><button class="btn" id="btnBase">Usar base colada</button></div>
       <div class="st" id="stBase"></div>
     </div>
     <div class="step">
       <b>Pedidos vencendo hoje</b>
-      <small>Cole os pedidos copiados do Excel (coluna PEDIDO e, se tiver, CIDADE ao lado) <u>ou</u> carregue a planilha.</small>
-      <textarea id="taPed" placeholder="1202613801&#9;GOIANIA&#10;1202643282&#9;GOIANIA&#10;..."></textarea>
+      <small>Cole os pedidos copiados do Excel (PEDIDO e, se tiver, CIDADE, em qualquer ordem) <u>ou</u> carregue a planilha.</small>
+      <textarea id="taPed" placeholder="Cole aqui (pedido e cidade, em qualquer ordem)&#10;1202613801&#9;GOIANIA&#10;GOIANIA&#9;1202643282&#10;..."></textarea>
       <div class="tools" style="margin-top:8px">
         <button class="btn" id="btnPed">Usar pedidos colados</button>
         <span style="color:var(--mut)">ou</span>
@@ -206,14 +210,20 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTi
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Não foi possível salvar no navegador (arquivo grande demais).')}}
 function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 
-function readFile(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>{try{const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array',raw:false});const ws=wb.Sheets[wb.SheetNames[0]];res({name:wb.SheetNames[0],rows:XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''})})}catch(err){rej(err)}};r.onerror=rej;r.readAsArrayBuffer(file)})}
+function erroArquivo(err){const m=String(err&&err.message||err||'');const n=err&&err.name||'';
+  if(n==='NotReadableError'||/could not be read|permission/i.test(m))return 'O navegador não conseguiu ler o arquivo. Feche o arquivo no Excel (ou espere o OneDrive terminar de sincronizar) e tente de novo. Se continuar, use a opção de colar abaixo.';
+  if(/password|encrypt|criptograf|protected|ECMA-376/i.test(m))return 'O arquivo está protegido (senha ou rótulo de confidencialidade do Excel corporativo) e o navegador não consegue abrir. Use a opção de colar abaixo.';
+  if(/Unsupported|not supported|Invalid|corrupt|zip/i.test(m))return 'Formato não reconhecido. Salve como "Pasta de Trabalho do Excel (.xlsx)" ou use a opção de colar abaixo. Detalhe: '+m;
+  return m+' – use a opção de colar abaixo.';}
+function readFile(file){return new Promise((res,rej)=>{if(typeof XLSX==='undefined'){rej(new Error('A biblioteca de leitura do Excel não carregou (internet bloqueada?). Use a opção de colar.'));return}
+  const r=new FileReader();r.onload=e=>{try{const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array',raw:false,cellDates:false});const ws=wb.Sheets[wb.SheetNames[0]];res({name:wb.SheetNames[0],rows:XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''})})}catch(err){rej(err)}};r.onerror=rej;r.readAsArrayBuffer(file)})}
 
 // ---------- BASE ----------
 const COLS={pedido:['pedido'],cliente:['pedido cliente'],tipo:['tipo','status'],entregador:['entregador'],captura:['data de captura'],process:['data de processamento'],romaneio:['romaneio'],nf:['nota fiscal'],cidade:['cidade','municipio','cidade destinatario','cidade destino','cidade de entrega','cidade entrega']};
 function parseBase(rows,fname){
   let h=-1;
   for(let i=0;i<Math.min(rows.length,15);i++){if(rows[i].some(c=>norm(c)==='pedido')){h=i;break}}
-  if(h<0) throw new Error('Não encontrei a coluna "Pedido" no cabeçalho.');
+  if(h<0) throw new Error('Não encontrei a coluna "Pedido" no cabeçalho. Confira se é o export do sistema (com cabeçalho na 1ª linha) ou use a opção de colar abaixo.');
   const hd=rows[h].map(norm), idx={};
   for(const k in COLS){idx[k]=-1;for(const n of COLS[k]){const j=hd.indexOf(n);if(j>=0){idx[k]=j;break}}}
   if(idx.tipo<0) throw new Error('Não encontrei a coluna "Tipo" no cabeçalho.');
@@ -226,18 +236,31 @@ function parseBase(rows,fname){
 $('fBase').onchange=async e=>{const f=e.target.files[0];if(!f)return;const st=$('stBase');
   try{const {rows}=await readFile(f);BASE=parseBase(rows,f.name);save(K_BASE,BASE);
     st.className='st ok';st.textContent=`✔ ${f.name}: ${fmt(BASE.linhas)} linhas (${fmt(Object.keys(BASE.map).length)} pedidos).`;render();}
-  catch(err){st.className='st err';st.textContent='✖ '+err.message;}
+  catch(err){st.className='st err';st.textContent='✖ '+(/Pedido|Tipo/.test(err.message)?err.message:erroArquivo(err));}
   e.target.value='';};
+$('btnBase').onclick=()=>{const t=$('taBase').value,st=$('stBase');if(!t.trim()){toast('Cole a base primeiro.');return}
+  try{BASE=parseBase(t.split(/\r?\n/).map(l=>l.split('\t')),'base colada');save(K_BASE,BASE);$('taBase').value='';
+    st.className='st ok';st.textContent=`✔ Base colada: ${fmt(BASE.linhas)} linhas (${fmt(Object.keys(BASE.map).length)} pedidos).`;render();}
+  catch(err){st.className='st err';st.textContent='✖ '+err.message}};
 
 // ---------- PEDIDOS ----------
 function parsePed(rows){
-  let hi=-1,cP=0,cC=1;
-  for(let i=0;i<Math.min(rows.length,10);i++){const n=rows[i].map(norm);const p=n.findIndex(x=>x==='pedidos'||x==='pedido');if(p>=0){hi=i;cP=p;const c=n.indexOf('cidade');cC=c>=0?c:-1;break}}
+  // acha cabeçalho (PEDIDO / CIDADE) em qualquer coluna; sem cabeçalho, detecta o pedido pelo número
+  let hi=-1,cP=-1,cC=-1;
+  for(let i=0;i<Math.min(rows.length,10);i++){const n=rows[i].map(norm);const p=n.findIndex(x=>x==='pedidos'||x==='pedido');if(p>=0){hi=i;cP=p;cC=n.findIndex(x=>x==='cidade'||x==='cidades'||x==='municipio');break}}
+  const ehPed=v=>/^\d{8,13}$/.test(v);
   const list=[],seen=new Set();let dup=0,inv=0;
-  for(let i=hi+1;i<rows.length;i++){const r=rows[i];const p=key(r[cP]);if(!p)continue;
-    if(!/^\d+$/.test(p)){inv++;continue}
+  for(let i=hi+1;i<rows.length;i++){
+    let cells=(rows[i]||[]).map(c=>String(c??'').trim()).filter((c,k,a)=>true);
+    if(!cells.some(c=>c))continue;
+    // linha colada como texto "GOIANIA 1202542789" numa célula só: separa número e texto
+    if(cells.filter(c=>c).length===1){const t=cells.find(c=>c);const m=t.match(/\d{8,13}/);if(m)cells=[m[0],t.replace(m[0],' ').replace(/\s+/g,' ').trim()];}
+    let p='',cid='';
+    if(cP>=0&&ehPed(key(cells[cP]))){p=key(cells[cP]);cid=cC>=0?cells[cC]||'':'';}
+    else{const k=cells.findIndex(c=>ehPed(key(c)));if(k>=0){p=key(cells[k]);cid=cells.find((c,x)=>x!==k&&c&&!/^\d[\d.,]*$/.test(c))||'';}}
+    if(!p){if(!/^(pedido|cidade)/i.test(norm(cells.join(' '))))inv++;continue}
     if(seen.has(p)){dup++;continue}seen.add(p);
-    list.push({pedido:p,cidade:cC>=0?String(r[cC]??'').trim().toUpperCase():''});}
+    list.push({pedido:p,cidade:String(cid).trim().toUpperCase()});}
   return {list,dup,inv,carregado:new Date().toLocaleString('pt-BR')};
 }
 function setPed(rows,origem){const st=$('stPed');PED=parsePed(rows);
@@ -246,9 +269,9 @@ function setPed(rows,origem){const st=$('stPed');PED=parsePed(rows);
   st.textContent=`✔ ${fmt(PED.list.length)} pedidos carregados (${origem})`+(PED.dup?` · ${PED.dup} repetidos ignorados`:'')+(PED.inv?` · ${PED.inv} linhas inválidas ignoradas`:'');
   render();}
 $('btnPed').onclick=()=>{const t=$('taPed').value;if(!t.trim()){toast('Cole os pedidos primeiro.');return}
-  setPed(t.split(/\r?\n/).map(l=>l.split(/\t|;/)),'colados');};
+  setPed(t.split(/\r?\n/).map(l=>l.split(/\t|;|\s{2,}/)),'colados');};
 $('fPed').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{const {rows}=await readFile(f);setPed(rows,f.name)}catch(err){$('stPed').className='st err';$('stPed').textContent='✖ '+err.message}
+  try{const {rows}=await readFile(f);setPed(rows,f.name)}catch(err){$('stPed').className='st err';$('stPed').textContent='✖ '+erroArquivo(err)}
   e.target.value='';};
 $('btnClear').onclick=()=>{if(!confirm('Apagar a base e os pedidos carregados neste navegador?'))return;
   localStorage.removeItem(K_BASE);localStorage.removeItem(K_PED);BASE=PED=null;$('stBase').textContent=$('stPed').textContent='';$('taPed').value='';render();};
