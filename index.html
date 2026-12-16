@@ -6,6 +6,7 @@
 <title>Vencendo Hoje – Confiance</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>try{if(localStorage.getItem('vhConf_tema')==='escuro')document.documentElement.classList.add('dark')}catch(e){}</script>
 <style>
 :root{--azul:#2A78D6;--branco:#FCFCFB;--bg:#F2F5F9;--card:#fff;--txt:#1d2433;--mut:#6b7486;--ok:#14a44d;--warn:#FFBE02;--bad:#d93025;--bd:#dfe4ec}
 *{box-sizing:border-box}
@@ -57,21 +58,70 @@ th:after{content:" ⇅";opacity:.5;font-size:10px}
 td{padding:6px 8px;border-bottom:1px solid #edf0f5;white-space:nowrap}
 tr:nth-child(even) td{background:#f8fafd}
 tr.falta td{background:#fde2e0!important}
+tr.insu td{background:#FFFBE0!important}
 .tw{max-height:560px;overflow:auto;border:1px solid var(--bd);border-radius:6px}
 .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;background:var(--azul);color:var(--branco)}
-.badge.ent{background:var(--ok)}.badge.falta{background:var(--bad)}.badge.troca{background:var(--warn);color:#1d2433}
+.badge.ent{background:var(--ok)}.badge.falta{background:var(--bad)}.badge.troca{background:var(--warn);color:#1d2433}.badge.insu{background:#FFF1A8;color:#5c4a00;border:1px solid #F2D45C}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .tools input,.tools select{padding:7px 9px;border:1px solid var(--bd);border-radius:6px;font-size:13px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:1100px){.grid2{grid-template-columns:1fr}}
 .pv td.num,.pv th.num{text-align:right}
-#tCid th,#tCid td,#tCid th.num,#tCid td.num{text-align:center}
+#tCid th,#tCid td{text-align:center}#tCid th:first-child,#tCid td:first-child{text-align:left}
 #tEnt th:nth-child(n+2),#tEnt td:nth-child(n+2){text-align:center}
+#tInsMot th,#tInsMot td{text-align:center}#tInsMot tr.tot td:first-child{text-align:left}
+#tInsMotor th:nth-child(n+2),#tInsMotor td:nth-child(n+2){text-align:center}
 .pv th{cursor:default}.pv th:after{content:""}
+.pv th.srt{cursor:pointer}.pv th.srt:after{content:" ⇅";opacity:.5;font-size:10px}
 .pv tr.tot td{font-weight:700;background:#dbe8f8!important}
 .alert{background:#fff8e1;border:1px solid #ffe08a;border-radius:8px;padding:10px 12px;font-size:12.5px;margin-bottom:12px}
 .alert ul{margin:4px 0 0 18px;padding:0}
 .hidden{display:none}
+tr.fin100 td{background:#BFEBCB!important}tr.fininsu td{background:#E6F7EA!important}
+.badge.f100{background:#14a44d;color:#fff}.badge.finsu{background:#9ADBAE;color:#0f4d25}.badge.rota{background:var(--azul);color:#fff}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:-4px 0 10px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid var(--bd)}
+.cnt{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.cnt div{border:1px solid var(--bd);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--mut)}.cnt b{display:block;font-size:20px;color:var(--txt)}
+html.dark tr.fin100 td{background:#1d5a33!important}html.dark tr.fininsu td{background:#1f3d2a!important}
+#tMot th,#tMot td{text-align:center}#tMot th:first-child,#tMot td:first-child{text-align:left}
+#tHist th,#tHist td,#tHistEnt th,#tHistEnt td{text-align:center}#tHistEnt td:first-child,#tHistEnt th:first-child{text-align:left}
+.up{color:var(--ok);font-weight:700}.down{color:var(--bad);font-weight:700}
+#tHistEnt small{color:var(--mut)}
+.hc text{font-size:11px;fill:var(--mut)}.hc .lbl{font-size:11px;font-weight:700;fill:var(--txt)}
+.grid2>*,.top>*{min-width:0}
+#tEnt td:nth-child(2),#tInsMotor td:nth-child(2){white-space:normal}
+/* ---------- tema escuro ---------- */
+html.dark{--bg:#0f1621;--card:#18212e;--txt:#e6ebf2;--mut:#9aa5b8;--bd:#2c3a4d;--branco:#FCFCFB}
+html.dark body{background:var(--bg);color:var(--txt)}
+html.dark header{background:#1d5fae}
+html.dark .btn.sec,html.dark .btn.red,html.dark .card,html.dark .meta{background:var(--card)}
+html.dark .btn.sec{color:#7fb3f0;border-color:#4a8fe0}
+html.dark .btn.red{color:#ff7b70;border-color:#ff7b70}
+html.dark .step{border-color:#3a4a60}
+html.dark textarea,html.dark .tools input,html.dark .tools select{background:#111925;color:var(--txt);border-color:var(--bd)}
+html.dark .bar{background:#2a3647}
+html.dark td{border-bottom-color:#243042}
+html.dark tr:nth-child(even) td{background:#1c2634}
+html.dark tr.falta td{background:#4a2224!important}
+html.dark tr.insu td{background:#3d3517!important}
+html.dark .badge.insu{background:#6b5a12;color:#fff3b8;border-color:#8a7520}
+html.dark .chart .row:hover,html.dark .chart .row.sel,html.dark .clk tbody tr:not(.tot):hover td{background:#22324a}
+html.dark .clk tbody tr.sel td{background:#26446b!important}
+html.dark .pv tr.tot td{background:#223552!important}
+html.dark .alert{background:#3a3214;border-color:#6b5a12;color:#f1e6b8}
+html.dark .tw{border-color:var(--bd)}
+html.dark .chart .row.tot{border-top-color:var(--bd)}
+html.dark .sub2{border-top-color:#4a8fe0}
+html.dark .sub2 h3,html.dark .box h2{color:#7fb3f0}
+html.dark .ns{background:#00686C}
+html.dark .toast{background:#e6ebf2;color:#1d2433}
+html.dark a{color:#7fb3f0}
+.btn.tema{background:transparent;color:var(--azul);border:1px solid var(--azul);margin-right:8px}
+html.dark .btn.tema{color:#ffd76a;border-color:#ffd76a}
+
+input[type=file]{font-size:13px;color:var(--mut)}
+.tools input[type=file]{border:0;padding:0}
+input[type=file]::file-selector-button{background:#1E8E3E;color:#fff;border:0;border-radius:6px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer;margin-right:10px;font-family:inherit}
+input[type=file]::file-selector-button:hover{background:#17722F}
 th.nosort{cursor:default}th.nosort:after{content:""}
 .ns{background:#00868B;color:#fff;border-radius:10px;padding:16px;margin-bottom:16px}
 .ns h2{color:#fff}
@@ -111,7 +161,7 @@ th.nosort{cursor:default}th.nosort:after{content:""}
 <main>
 
 <section class="box" id="loadBox">
-  <h2>1. Carregar dados do dia <span><button class="btn red" id="btnClear">Limpar dados</button></span></h2>
+  <h2>1. Carregar dados do dia <span><button class="btn tema" id="btnTema"></button><button class="btn red" id="btnClear">Limpar dados</button></span></h2>
   <div class="load">
     <div class="step">
       <b>Base do sistema (BD Confiance)</b>
@@ -176,6 +226,34 @@ th.nosort{cursor:default}th.nosort:after{content:""}
 </section>
 
 
+<section class="box" id="motBox">
+  <h2>Fechamento de rota por motorista <button class="btn sec" data-img="motBox">Enviar imagem (WhatsApp)</button></h2>
+  <div class="cnt" id="motCnt"></div>
+  <div class="leg"><span><i style="background:#BFEBCB"></i>Finalizou todas as entregas, sem insucesso</span><span><i style="background:#E6F7EA"></i>Finalizou a rota, com insucesso</span><span><i style="background:var(--card)"></i>Ainda em rota</span></div>
+  <div class="tw" style="max-height:460px"><table class="pv" id="tMot"></table></div>
+</section>
+<section class="box" id="insBox">
+  <h2>Insucessos – vencendo hoje <span class="tools"><button class="btn sec" data-img="insBox">Enviar imagem (WhatsApp)</button><button class="btn sec" id="insXls">Exportar Excel</button></span></h2>
+  <div class="st" id="insInfo" style="margin:-4px 0 8px"></div>
+  <div class="grid2">
+    <div><div class="tw" style="max-height:300px"><table class="pv clk" id="tInsMot"></table></div></div>
+    <div><div class="tw" style="max-height:300px"><table class="pv clk" id="tInsMotor"></table></div></div>
+  </div>
+  <div class="sub2"><h3><span id="insDetTit"></span><a href="#" id="insLimpa" class="hidden" style="font-size:12px">mostrar todos</a></h3>
+  <div class="tw" style="max-height:420px"><table id="tInsDet"></table></div></div>
+</section>
+<section class="box" id="histBox">
+  <h2>Histórico de atualizações <span class="tools">
+    <select id="histDia"></select>
+    <button class="btn sec" data-img="histBox">Enviar imagem (WhatsApp)</button>
+    <button class="btn sec" id="histXls">Exportar Excel</button>
+    <button class="btn red" id="histClear">Limpar histórico</button></span></h2>
+  <div class="st" style="margin:-4px 0 8px">Um registro é criado a cada nova base (ou lista de pedidos) carregada. Fica salvo neste navegador.</div>
+  <div id="histChart"></div>
+  <div class="tw" style="max-height:320px;margin-top:10px"><table class="pv" id="tHist"></table></div>
+  <div class="sub2"><h3>Evolução por entregador <span style="font-size:11px;color:var(--mut);font-weight:400">entregues (pendentes) em cada atualização · Δ = entregas desde a atualização anterior</span></h3>
+  <div class="tw" style="max-height:420px"><table class="pv" id="tHistEnt"></table></div></div>
+</section>
 <section class="box" id="detBox">
   <h2>3. Detalhe dos pedidos <span class="tools">
     <input id="q" placeholder="Buscar pedido, entregador, cidade...">
@@ -194,6 +272,8 @@ th.nosort{cursor:default}th.nosort:after{content:""}
 const META=0.96;
 const K_BASE='vhConf_base', K_PED='vhConf_ped';
 const ENTREGUE=t=>/entrega realizada/i.test(t||'');
+const INSUC=t=>!ENTREGUE(t)&&/tentativa|ausente|recus|insucesso|devolu|endere[cç]o|n[aã]o localizad|avaria|extravi|roubo|sinistro|fechado/i.test(t||'');
+function partesInsuc(t){const m=String(t||'').match(/^\s*(\d+)\s*[aªº°]?\s*tentativa\s*[-–:]?\s*(.*)$/i);return m?{tent:m[1]+'ª tentativa',motivo:(m[2]||'(sem motivo)').trim()}:{tent:'Outros',motivo:String(t||'').trim()}}
 // Regra: "Troca de transportadora" ou "Saiu para Entrega" com motorista na coluna Entregador = Em rota de entrega
 const temMotorista=e=>{const n=norm(e);return !!n&&!/^base\b/.test(n)&&n!=='-'};
 const statusAj=b=>{const t=b.tipo||'(sem status)';return /troca de transportadora|saiu para entrega/i.test(t)&&temMotorista(b.entregador)?'Em rota de entrega':t};
@@ -235,12 +315,12 @@ function parseBase(rows,fname){
 }
 $('fBase').onchange=async e=>{const f=e.target.files[0];if(!f)return;const st=$('stBase');
   try{const {rows}=await readFile(f);BASE=parseBase(rows,f.name);save(K_BASE,BASE);
-    st.className='st ok';st.textContent=`✔ ${f.name}: ${fmt(BASE.linhas)} linhas (${fmt(Object.keys(BASE.map).length)} pedidos).`;render();}
+    st.className='st ok';st.textContent=`✔ ${f.name}: ${fmt(BASE.linhas)} linhas (${fmt(Object.keys(BASE.map).length)} pedidos).`;render();registrarHist();}
   catch(err){st.className='st err';st.textContent='✖ '+(/Pedido|Tipo/.test(err.message)?err.message:erroArquivo(err));}
   e.target.value='';};
 $('btnBase').onclick=()=>{const t=$('taBase').value,st=$('stBase');if(!t.trim()){toast('Cole a base primeiro.');return}
   try{BASE=parseBase(t.split(/\r?\n/).map(l=>l.split('\t')),'base colada');save(K_BASE,BASE);$('taBase').value='';
-    st.className='st ok';st.textContent=`✔ Base colada: ${fmt(BASE.linhas)} linhas (${fmt(Object.keys(BASE.map).length)} pedidos).`;render();}
+    st.className='st ok';st.textContent=`✔ Base colada: ${fmt(BASE.linhas)} linhas (${fmt(Object.keys(BASE.map).length)} pedidos).`;render();registrarHist();}
   catch(err){st.className='st err';st.textContent='✖ '+err.message}};
 
 // ---------- PEDIDOS ----------
@@ -267,7 +347,7 @@ function setPed(rows,origem){const st=$('stPed');PED=parsePed(rows);
   if(!PED.list.length){st.className='st err';st.textContent='✖ Nenhum pedido válido encontrado.';PED=null;return}
   PED.origem=origem;save(K_PED,PED);st.className='st ok';
   st.textContent=`✔ ${fmt(PED.list.length)} pedidos carregados (${origem})`+(PED.dup?` · ${PED.dup} repetidos ignorados`:'')+(PED.inv?` · ${PED.inv} linhas inválidas ignoradas`:'');
-  render();}
+  render();registrarHist();}
 $('btnPed').onclick=()=>{const t=$('taPed').value;if(!t.trim()){toast('Cole os pedidos primeiro.');return}
   setPed(t.split(/\r?\n/).map(l=>l.split(/\t|;|\s{2,}/)),'colados');};
 $('fPed').onchange=async e=>{const f=e.target.files[0];if(!f)return;
@@ -321,35 +401,166 @@ function render(){
   const sel=$('fSt');sel.innerHTML='<option value="">Todos os status</option>'+arr.map(([s])=>`<option ${filtroStatus===s?'selected':''}>${esc(s)}</option>`).join('');
   // cidade
   const cid={};DADOS.forEach(d=>{const c=d.cidade||'(sem cidade)';cid[c]=cid[c]||{t:0,e:0,p:0,f:0};cid[c].t++;if(d.situacao===FALTA)cid[c].f++;else if(ENTREGUE(d.status))cid[c].e++;else cid[c].p++;});
-  const ca=Object.entries(cid).sort((a,b)=>b[1].t-a[1].t);
-  $('tCid').innerHTML=`<thead><tr><th>Cidade</th><th class="num">Vencendo</th><th class="num">Entregues</th><th class="num">Pendentes</th><th class="num">Não no BD</th><th class="num">% entregue</th></tr></thead><tbody>`+
-    ca.map(([c,v])=>`<tr><td>${esc(c)}</td><td class="num">${v.t}</td><td class="num">${v.e}</td><td class="num">${v.p}</td><td class="num" style="${v.f?'color:var(--bad);font-weight:700':''}">${v.f}</td><td class="num">${pct(v.e,v.t)}</td></tr>`).join('')+
-    `<tr class="tot"><td>Total</td><td class="num">${tot}</td><td class="num">${ent}</td><td class="num">${pend}</td><td class="num">${falta}</td><td class="num">${pct(ent,tot)}</td></tr></tbody>`;
+  renderCid(cid,{t:tot,e:ent,p:pend,f:falta});
   // entregador
   const en={};DADOS.filter(d=>d.situacao!==FALTA&&!ENTREGUE(d.status)).forEach(d=>{const n=d.entregador||'(sem entregador)';en[n]=en[n]||{t:0,s:{}};en[n].t++;en[n].s[d.status]=(en[n].s[d.status]||0)+1;});
-  const ea=Object.entries(en).sort((a,b)=>b[1].t-a[1].t);
-  $('tEnt').innerHTML=ea.length?`<thead><tr><th>Entregador</th><th>Status</th><th class="num">Pendentes</th></tr></thead><tbody>`+
-    ea.map(([n,v])=>`<tr data-e="${esc(n)}" class="${entSel===n?'sel':''}"><td><b>${esc(n)}</b></td><td>${Object.entries(v.s).map(([s,q])=>esc(s)+' ('+q+')').join(', ')}</td><td class="num"><b>${v.t}</b></td></tr>`).join('')+
-    `<tr class="tot"><td>Total</td><td></td><td class="num">${pend}</td></tr></tbody>`:'<tr><td class="empty">Nenhum pedido pendente no BD.</td></tr>';
-  document.querySelectorAll('#tEnt tbody tr[data-e]').forEach(tr=>tr.onclick=()=>{entSel=(entSel===tr.dataset.e?'':tr.dataset.e);render();if(entSel)$('entDetBox').scrollIntoView({behavior:'smooth',block:'start'})});
+  renderEntTab(en,pend);
   renderEntDet();
+  renderIns();
+  renderMot();
   renderDet();
 }
+// ---------- histórico ----------
+const K_HIST='vhConf_hist';let HIST=load(K_HIST)||[];let histDia='';
+const diaDe=ts=>new Date(ts).toLocaleDateString('pt-BR');
+const horaDe=ts=>new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+function registrarHist(){
+  if(!BASE||!PED||!DADOS.length)return;
+  const tot=DADOS.length,falta=DADOS.filter(d=>d.situacao===FALTA).length,nobd=tot-falta;
+  const ent=DADOS.filter(d=>ENTREGUE(d.status)).length,insu=DADOS.filter(d=>d.situacao!==FALTA&&INSUC(d.status)).length;
+  const porEnt={};DADOS.filter(d=>d.situacao!==FALTA).forEach(d=>{const n=d.entregador||'(sem entregador)';porEnt[n]=porEnt[n]||{e:0,p:0};if(ENTREGUE(d.status))porEnt[n].e++;else porEnt[n].p++;});
+  const snap={ts:Date.now(),arq:BASE.arquivo,tot,nobd,falta,ent,pend:nobd-ent,insu,ns:nobd?ent/nobd:0,porEnt};
+  const last=HIST[HIST.length-1];
+  const igual=last&&diaDe(last.ts)===diaDe(snap.ts)&&JSON.stringify([last.tot,last.nobd,last.ent,last.insu,last.porEnt])===JSON.stringify([snap.tot,snap.nobd,snap.ent,snap.insu,snap.porEnt]);
+  if(igual){HIST[HIST.length-1]=Object.assign(snap,{ts:last.ts});}else HIST.push(snap);
+  if(HIST.length>300)HIST=HIST.slice(-300);
+  save(K_HIST,HIST);histDia=diaDe(snap.ts);renderHist();
+}
+function renderHist(){
+  const box=$('histBox');if(!HIST.length){box.classList.add('hidden');return}box.classList.remove('hidden');
+  const dias=[...new Set(HIST.map(h=>diaDe(h.ts)))];if(!histDia||!dias.includes(histDia))histDia=dias[dias.length-1];
+  $('histDia').innerHTML=dias.slice().reverse().map(d=>`<option ${d===histDia?'selected':''}>${d}</option>`).join('');
+  const H=HIST.filter(h=>diaDe(h.ts)===histDia);
+  // gráfico
+  const W=900,Ht=200,pl=50,pr=20,pt=20,pb=30,n=H.length;
+  const x=i=>n<=1?(pl+(W-pl-pr)/2):pl+i*(W-pl-pr)/(n-1), y=v=>pt+(1-v)*(Ht-pt-pb);
+  let g=`<svg class="hc" viewBox="0 0 ${W} ${Ht}" style="width:100%;height:auto;max-height:240px">`;
+  [0,.25,.5,.75,1].forEach(v=>g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--bd)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v*100}%</text>`);
+  g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(META)}" y2="${y(META)}" stroke="#14a44d" stroke-width="2" stroke-dasharray="6 4"/><text x="${W-pr}" y="${y(META)-6}" text-anchor="end" fill="#14a44d" style="fill:#14a44d;font-weight:700">Meta 96%</text>`;
+  if(n>1)g+=`<polyline fill="none" stroke="var(--azul)" stroke-width="3" points="${H.map((h,i)=>x(i)+','+y(h.ns)).join(' ')}"/>`;
+  H.forEach((h,i)=>{g+=`<circle cx="${x(i)}" cy="${y(h.ns)}" r="5" fill="var(--azul)"/><text class="lbl" x="${x(i)}" y="${y(h.ns)-10}" text-anchor="${n>1&&i===0?'start':n>1&&i===n-1?'end':'middle'}">${pct(h.ent,h.nobd)}</text><text x="${x(i)}" y="${Ht-8}" text-anchor="middle">${horaDe(h.ts)}</text>`});
+  $('histChart').innerHTML=g+'</svg>';
+  // tabela geral
+  const dif=(a,b,pp)=>{if(b==null)return '–';const d=a-b;if(!d)return '0';const t=pp?(d>0?'+':'')+(d*100).toFixed(2).replace('.',',')+' p.p.':(d>0?'+':'')+d;return `<span class="${d>0?'up':'down'}">${t}</span>`};
+  $('tHist').innerHTML=`<thead><tr><th>#</th><th>Hora</th><th>Arquivo</th><th>Vencendo</th><th>No BD</th><th>Entregues</th><th>Δ Entregues</th><th>NS</th><th>Variação NS</th><th>Pendentes</th><th>Insucessos</th><th>Não no BD</th></tr></thead><tbody>`+
+    H.map((h,i)=>{const p=i?H[i-1]:null;return `<tr><td>${i+1}</td><td><b>${horaDe(h.ts)}</b></td><td style="max-width:220px;overflow:hidden;text-overflow:ellipsis" title="${esc(h.arq)}">${esc(h.arq)}</td><td>${h.tot}</td><td>${h.nobd}</td><td><b>${h.ent}</b></td><td>${dif(h.ent,p&&p.ent)}</td><td><b style="color:${h.ns>=META?'var(--ok)':'var(--bad)'}">${pct(h.ent,h.nobd)}</b></td><td>${dif(h.ns,p&&p.ns,true)}</td><td>${h.pend}</td><td>${h.insu}</td><td>${h.falta}</td></tr>`}).reverse().join('')+'</tbody>';
+  // por entregador
+  const nomes=[...new Set(H.flatMap(h=>Object.keys(h.porEnt)))];
+  const ult=H[H.length-1],ant=H.length>1?H[H.length-2]:null,pri=H[0];
+  const linhas=nomes.map(n=>({n,e:(ult.porEnt[n]||{e:0}).e,p:(ult.porEnt[n]||{p:0}).p,d:(ult.porEnt[n]||{e:0}).e-((ant&&ant.porEnt[n])||{e:0}).e,dd:(ult.porEnt[n]||{e:0}).e-((pri.porEnt[n])||{e:0}).e})).sort((a,b)=>b.e-a.e||b.p-a.p);
+  const cols=H.slice(-8);
+  $('tHistEnt').innerHTML=`<thead><tr><th>Entregador</th>${cols.map(h=>`<th>${horaDe(h.ts)}</th>`).join('')}<th>Δ última</th><th>Δ no dia</th><th>Pendentes agora</th></tr></thead><tbody>`+
+    linhas.map(l=>`<tr><td><b>${esc(l.n)}</b></td>${cols.map(h=>{const v=h.porEnt[l.n];return `<td>${v?`${v.e} <small>(${v.p})</small>`:'–'}</td>`}).join('')}<td>${ant?dif(l.e,l.e-l.d):'–'}</td><td>${H.length>1?dif(l.e,l.e-l.dd):'–'}</td><td><b>${l.p}</b></td></tr>`).join('')+
+    `<tr class="tot"><td>Total</td>${cols.map(h=>`<td>${h.ent} <small>(${h.pend})</small></td>`).join('')}<td>${ant?dif(ult.ent,ant.ent):'–'}</td><td>${H.length>1?dif(ult.ent,pri.ent):'–'}</td><td>${ult.pend}</td></tr></tbody>`;
+}
+$('histDia').onchange=e=>{histDia=e.target.value;renderHist()};
+$('histClear').onclick=()=>{if(!confirm('Apagar todo o histórico de atualizações deste navegador?'))return;HIST=[];save(K_HIST,HIST);renderHist()};
+$('histXls').onclick=()=>{const H=HIST.filter(h=>diaDe(h.ts)===histDia);
+  const a1=[['Data','Hora','Arquivo','Vencendo','No BD','Entregues','NS %','Pendentes','Insucessos','Não no BD']].concat(H.map(h=>[diaDe(h.ts),horaDe(h.ts),h.arq,h.tot,h.nobd,h.ent,+(h.ns*100).toFixed(2),h.pend,h.insu,h.falta]));
+  const a2=[['Data','Hora','Entregador','Entregues','Pendentes']];H.forEach(h=>Object.entries(h.porEnt).forEach(([n,v])=>a2.push([diaDe(h.ts),horaDe(h.ts),n,v.e,v.p])));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a1),'NS por atualização');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a2),'Por entregador');
+  XLSX.writeFile(wb,'Historico_NS_'+histDia.replace(/\//g,'.')+'.xlsx')};
+// ---------- fechamento de rota por motorista ----------
+const MCOLS=[['entregador','Motorista'],['t','Pedidos'],['e','Entregues'],['i','Insucessos'],['r','Em rota'],['pc','% entregue'],['sit','Situação']];
+function situacaoMot(v){return v.r>0?'Em rota':v.i>0?'Finalizou c/ insucesso':'Finalizou 100%'}
+function motRows(){const m={};DADOS.filter(d=>d.situacao!==FALTA).forEach(d=>{const n=d.entregador||'(sem entregador)';m[n]=m[n]||{t:0,e:0,i:0,r:0};m[n].t++;
+    if(ENTREGUE(d.status))m[n].e++;else if(INSUC(d.status))m[n].i++;else m[n].r++;});
+  return Object.entries(m).map(([n,v])=>Object.assign({entregador:n,pc:v.t?v.e/v.t*100:0,sit:situacaoMot(v)},v));}
+const SIT_ORD={'Finalizou 100%':0,'Finalizou c/ insucesso':1,'Em rota':2};
+function renderMot(){
+  let R=motRows();
+  const c100=R.filter(r=>r.sit==='Finalizou 100%').length,ci=R.filter(r=>r.sit==='Finalizou c/ insucesso').length,cr=R.filter(r=>r.sit==='Em rota').length;
+  $('motCnt').innerHTML=`<div>Finalizaram 100%<b style="color:#14a44d">${c100}</b></div><div>Finalizaram c/ insucesso<b style="color:#2f9e5a">${ci}</b></div><div>Ainda em rota<b>${cr}</b></div><div>Total de motoristas<b>${R.length}</b></div>`;
+  R=SORT.tMot?ordenar('tMot',R.map(r=>Object.assign({},r,{sitOrd:SIT_ORD[r.sit]}))):R.sort((a,b)=>SIT_ORD[a.sit]-SIT_ORD[b.sit]||b.t-a.t);
+  const T=R.reduce((a,r)=>({t:a.t+r.t,e:a.e+r.e,i:a.i+r.i,r:a.r+r.r}),{t:0,e:0,i:0,r:0});
+  $('tMot').innerHTML=`<thead><tr>${thSort('tMot',MCOLS)}</tr></thead><tbody>`+
+    R.map(r=>`<tr class="${r.sit==='Finalizou 100%'?'fin100':r.sit==='Finalizou c/ insucesso'?'fininsu':''}"><td><b>${esc(r.entregador)}</b></td><td>${r.t}</td><td>${r.e}</td><td>${r.i||''}</td><td>${r.r||''}</td><td>${pct(r.e,r.t)}</td><td><span class="badge ${r.sit==='Finalizou 100%'?'f100':r.sit==='Finalizou c/ insucesso'?'finsu':'rota'}">${r.sit}</span></td></tr>`).join('')+
+    `<tr class="tot"><td>Total</td><td>${T.t}</td><td>${T.e}</td><td>${T.i}</td><td>${T.r}</td><td>${pct(T.e,T.t)}</td><td></td></tr></tbody>`;
+  bindSort('tMot',renderMot);
+}
+// ---------- pendentes por entregador ----------
+const ENCOLS=[['entregador','Entregador'],['status','Status'],['t','Pendentes']];
+let ENTDATA=null;
+function renderEntTab(en,pend){if(en)ENTDATA={en,pend};const {en:E,pend:P}=ENTDATA;
+  const FIN_INSU=new Set(motRows().filter(r=>r.sit==='Finalizou c/ insucesso').map(r=>r.entregador));
+  let rows=Object.entries(E).map(([n,v])=>({entregador:n,status:Object.entries(v.s).sort((a,b)=>b[1]-a[1]).map(([s,q])=>s+' ('+q+')').join(', '),t:v.t}));
+  rows=SORT.tEnt?ordenar('tEnt',rows):rows.sort((a,b)=>b.t-a.t);
+  $('tEnt').innerHTML=rows.length?`<thead><tr>${thSort('tEnt',ENCOLS)}</tr></thead><tbody>`+
+    rows.map(r=>`<tr data-e="${esc(r.entregador)}" class="${entSel===r.entregador?'sel':(FIN_INSU.has(r.entregador)?'fininsu':'')}"><td><b>${esc(r.entregador)}</b></td><td>${esc(r.status)}</td><td class="num"><b>${r.t}</b></td></tr>`).join('')+
+    `<tr class="tot"><td>Total</td><td></td><td class="num">${P}</td></tr></tbody>`:'<tr><td class="empty">Nenhum pedido pendente no BD.</td></tr>';
+  document.querySelectorAll('#tEnt tbody tr[data-e]').forEach(tr=>tr.onclick=()=>{entSel=(entSel===tr.dataset.e?'':tr.dataset.e);render();if(entSel)$('entDetBox').scrollIntoView({behavior:'smooth',block:'start'})});
+  bindSort('tEnt',()=>renderEntTab());}
+// ---------- por cidade ----------
+const CCOLS=[['cidade','Cidade'],['t','Vencendo'],['e','Entregues'],['p','Pendentes'],['f','Não no BD'],['pc','% entregue']];
+let CIDDATA=null;
+function renderCid(cid,tot){if(cid)CIDDATA={cid,tot};const {cid:C,tot:T}=CIDDATA;
+  let rows=Object.entries(C).map(([c,v])=>({cidade:c,t:v.t,e:v.e,p:v.p,f:v.f,pc:v.t?v.e/v.t*100:0}));
+  rows=SORT.tCid?ordenar('tCid',rows):rows.sort((a,b)=>b.t-a.t);
+  $('tCid').innerHTML=`<thead><tr>${thSort('tCid',CCOLS)}</tr></thead><tbody>`+
+    rows.map(r=>`<tr><td><b>${esc(r.cidade)}</b></td><td>${r.t}</td><td>${r.e}</td><td>${r.p}</td><td style="${r.f?'color:var(--bad);font-weight:700':''}">${r.f}</td><td>${pct(r.e,r.t)}</td></tr>`).join('')+
+    `<tr class="tot"><td>Total</td><td>${T.t}</td><td>${T.e}</td><td>${T.p}</td><td>${T.f}</td><td>${pct(T.e,T.t)}</td></tr></tbody>`;
+  bindSort('tCid',()=>renderCid());}
+// ---------- insucessos ----------
+let insSel=null;
+const ICOLS=[['pedido','Pedido'],['cliente','Pedido Cliente'],['cidade','Cidade'],['entregador','Motorista'],['tent','Tentativa'],['motivo','Motivo'],['captura','Data Captura'],['romaneio','Romaneio'],['nf','Nota Fiscal']];
+function insRows(){return DADOS.filter(d=>d.situacao!==FALTA&&INSUC(d.status)).map(d=>Object.assign({},d,partesInsuc(d.status),{entregador:d.entregador||'(sem motorista)'}))}
+function renderIns(){
+  const R=insRows();
+  $('insInfo').innerHTML=R.length?`<b>${R.length}</b> pedido(s) vencendo hoje com insucesso de entrega · ${pct(R.length,DADOS.length)} dos vencendo hoje. Clique em um motivo ou motorista para filtrar.`:'Nenhum insucesso nos pedidos vencendo hoje.';
+  const byM={};R.forEach(d=>{const k=d.motivo;byM[k]=byM[k]||{t:0,tt:{}};byM[k].t++;byM[k].tt[d.tent]=(byM[k].tt[d.tent]||0)+1});
+  const tents=[...new Set(R.map(d=>d.tent))].sort((a,b)=>(a==='Outros')-(b==='Outros')||a.localeCompare(b,'pt-BR',{numeric:true}));
+  const ma=Object.entries(byM).sort((a,b)=>b[1].t-a[1].t);
+  $('tInsMot').innerHTML=`<thead><tr><th>Motivo</th>${tents.map(t=>`<th class="num">${esc(t)}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>`+
+    (ma.length?ma.map(([m,v])=>`<tr data-k="motivo" data-v="${esc(m)}" class="${insSel&&insSel.k==='motivo'&&insSel.v===m?'sel':''}"><td><span class="badge insu">${esc(m)}</span></td>${tents.map(t=>`<td class="num">${v.tt[t]||''}</td>`).join('')}<td class="num"><b>${v.t}</b></td></tr>`).join(''):`<tr><td class="empty">Nenhum.</td></tr>`)+
+    `<tr class="tot"><td>Total</td>${tents.map(t=>`<td class="num">${R.filter(d=>d.tent===t).length}</td>`).join('')}<td class="num">${R.length}</td></tr></tbody>`;
+  const byD={};R.forEach(d=>{const k=d.entregador;byD[k]=byD[k]||{t:0,m:{}};byD[k].t++;const mm=d.tent==='Outros'?d.motivo:d.tent+' – '+d.motivo;byD[k].m[mm]=(byD[k].m[mm]||0)+1});
+  const da=Object.entries(byD).sort((a,b)=>b[1].t-a[1].t);
+  $('tInsMotor').innerHTML=`<thead><tr><th>Motorista</th><th>Motivos</th><th class="num">Qtd</th></tr></thead><tbody>`+
+    (da.length?da.map(([n,v])=>`<tr data-k="entregador" data-v="${esc(n)}" class="${insSel&&insSel.k==='entregador'&&insSel.v===n?'sel':''}"><td><b>${esc(n)}</b></td><td>${Object.entries(v.m).map(([m,q])=>esc(m)+' ('+q+')').join(', ')}</td><td class="num"><b>${v.t}</b></td></tr>`).join(''):`<tr><td class="empty">Nenhum.</td></tr>`)+
+    `<tr class="tot"><td>Total</td><td></td><td class="num">${R.length}</td></tr></tbody>`;
+  document.querySelectorAll('#tInsMot tbody tr[data-k],#tInsMotor tbody tr[data-k]').forEach(tr=>tr.onclick=()=>{
+    insSel=(insSel&&insSel.k===tr.dataset.k&&insSel.v===tr.dataset.v)?null:{k:tr.dataset.k,v:tr.dataset.v};renderIns()});
+  const f=insFiltrados(R);
+  $('insDetTit').textContent=insSel?`${insSel.k==='motivo'?'Motivo':'Motorista'}: ${insSel.v} (${f.length})`:`Todos os insucessos (${f.length})`;
+  $('insLimpa').classList.toggle('hidden',!insSel);
+  const fo=ordenar('tInsDet',f);
+  $('tInsDet').innerHTML=`<thead><tr>${thSort('tInsDet',ICOLS)}</tr></thead><tbody>`+
+    (fo.length?fo.map(d=>`<tr class="insu">${ICOLS.map(([k])=>`<td>${k==='motivo'?`<span class="badge insu">${esc(d[k])}</span>`:esc(d[k])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${ICOLS.length}" class="empty">Nenhum insucesso.</td></tr>`)+'</tbody>';
+  bindSort('tInsDet',renderIns);
+    (f.length?f.map(d=>`<tr class="insu">${ICOLS.map(([k])=>`<td>${k==='motivo'?`<span class="badge insu">${esc(d[k])}</span>`:esc(d[k])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${ICOLS.length}" class="empty">Nenhum insucesso.</td></tr>`)+'</tbody>';
+}
+function insFiltrados(R){return insSel?R.filter(d=>d[insSel.k]===insSel.v):R}
+$('insLimpa').onclick=e=>{e.preventDefault();insSel=null;renderIns()};
+$('insXls').onclick=()=>xls(ICOLS,ordenar('tInsDet',insFiltrados(insRows())),'Insucessos_vencendo_hoje');
 // ---------- entregador selecionado ----------
 let entSel='';
 const ECOLS=[['pedido','Pedido'],['cliente','Pedido Cliente'],['cidade','Cidade'],['status','Status (Tipo)'],['captura','Data Captura'],['romaneio','Romaneio'],['nf','Nota Fiscal']];
 function entRows(){return DADOS.filter(d=>d.situacao!==FALTA&&!ENTREGUE(d.status)&&(d.entregador||'(sem entregador)')===entSel)}
-function tabela(cols,rows){return `<thead><tr>${cols.map(c=>`<th class="nosort">${c[1]}</th>`).join('')}</tr></thead><tbody>`+(rows.length?rows.map(d=>`<tr>${cols.map(([k])=>`<td>${k==='status'?badgeS(d[k]):esc(d[k])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="empty">Nenhum pedido.</td></tr>`)+'</tbody>'}
-function badgeS(s){return `<span class="badge ${s===FALTA?'falta':ENTREGUE(s)?'ent':/troca/i.test(s)?'troca':''}">${esc(s)}</span>`}
+// ---------- ordenação genérica das tabelas ----------
+const SORT={};
+function sortVal(v){v=String(v??'').trim();let m=v.match(/^(\d{2})\/(\d{2})\/(\d{2,4})(?:\s+(\d{2}):(\d{2}))?/);
+  if(m){const y=m[3].length===2?'20'+m[3]:m[3];return {n:+(y+m[2]+m[1]+(m[4]||'00')+(m[5]||'00'))}}
+  if(/^-?\d+([.,]\d+)?%?$/.test(v))return {n:parseFloat(v.replace('%','').replace(',','.'))};
+  m=v.match(/^(\d+)\s*[ªº]/);if(m)return {n:+m[1]};
+  return {s:v}}
+function cmpVal(a,b){const x=sortVal(a),y=sortVal(b);if('n' in x&&'n' in y)return x.n-y.n;if('n' in x)return -1;if('n' in y)return 1;return x.s.localeCompare(y.s,'pt-BR',{numeric:true})}
+function ordenar(id,rows){const st=SORT[id];if(!st)return rows;return [...rows].sort((a,b)=>{const c=cmpVal(a[st.k],b[st.k]);return st.asc?c:-c})}
+function thSort(id,cols){const st=SORT[id]||{};return cols.map(([k,n])=>`<th class="srt" data-t="${id}" data-k="${k}">${n}${st.k===k?(st.asc?' ▲':' ▼'):''}</th>`).join('')}
+function bindSort(id,fn){document.querySelectorAll(`#${id} th.srt`).forEach(th=>th.onclick=()=>{const k=th.dataset.k,st=SORT[id];
+  SORT[id]=st&&st.k===k?{k,asc:!st.asc}:{k,asc:false};fn()})}
+function tabela(cols,rows,id,fn){if(id){rows=ordenar(id,rows);setTimeout(()=>bindSort(id,fn),0);return `<thead><tr>${thSort(id,cols)}</tr></thead><tbody>`+(rows.length?rows.map(d=>`<tr class="${INSUC(d.status)?'insu':''}">${cols.map(([k])=>`<td>${k==='status'?badgeS(d[k]):esc(d[k])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="empty">Nenhum pedido.</td></tr>`)+'</tbody>'}
+  return tabelaOld(cols,rows)}
+function tabelaOld(cols,rows){return `<thead><tr>${cols.map(c=>`<th class="nosort">${c[1]}</th>`).join('')}</tr></thead><tbody>`+(rows.length?rows.map(d=>`<tr>${cols.map(([k])=>`<td>${k==='status'?badgeS(d[k]):esc(d[k])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="empty">Nenhum pedido.</td></tr>`)+'</tbody>'}
+function badgeS(s){return `<span class="badge ${s===FALTA?'falta':ENTREGUE(s)?'ent':INSUC(s)?'insu':/troca/i.test(s)?'troca':''}">${esc(s)}</span>`}
 function renderEntDet(){
   const box=$('entDetBox');if(!entSel){box.classList.add('hidden');return}
   const r=entRows();if(!r.length){entSel='';box.classList.add('hidden');return}
   box.classList.remove('hidden');
   $('entDetTit').textContent=`Pedidos pendentes – ${entSel} (${r.length})`;
-  $('tEntDet').innerHTML=tabela(ECOLS,r);
+  $('tEntDet').innerHTML=tabela(ECOLS,r,'tEntDet',renderEntDet);
 }
 $('entDetClose').onclick=()=>{entSel='';render()};
-$('entDetXls').onclick=()=>xls(ECOLS,entRows(),'Pendentes_'+entSel.replace(/[^\w]+/g,'_'));
+$('entDetXls').onclick=()=>xls(ECOLS,ordenar('tEntDet',entRows()),'Pendentes_'+entSel.replace(/[^\w]+/g,'_'));
 function xls(cols,rows,nome){const aoa=[cols.map(c=>c[1])].concat(rows.map(d=>cols.map(([k])=>String(d[k]??''))));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),'Pedidos');
   const d=new Date();XLSX.writeFile(wb,`${nome}_${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.xlsx`);}
@@ -384,9 +595,9 @@ function renderNsDet(){const box=$('nsDetBox');if(!nsSel){box.classList.add('hid
   const r=nsDetRows();if(!r.length){nsSel='';box.classList.add('hidden');return}
   box.classList.remove('hidden');
   $('nsDetTit').textContent=`Visão NS – ${nsSel==='__ALL'?'todos os status':nsSel} · ${NSNOME} (${r.length})`;
-  $('tNsDet').innerHTML=tabela(NSCOLS(),r);}
+  $('tNsDet').innerHTML=tabela(NSCOLS(),r,'tNsDet',renderNsDet);}
 $('nsDetClose').onclick=()=>{nsSel='';renderNS()};
-$('nsDetXls').onclick=()=>xls(NSCOLS(),nsDetRows(),'VisaoNS_'+(nsSel==='__ALL'?'todos':nsSel).replace(/[^\w]+/g,'_'));
+$('nsDetXls').onclick=()=>xls(NSCOLS(),ordenar('tNsDet',nsDetRows()),'VisaoNS_'+(nsSel==='__ALL'?'todos':nsSel).replace(/[^\w]+/g,'_'));
 function setFiltro(f){filtroStatus=(filtroStatus===f?'':f);render();if(filtroStatus)$('detBox').scrollIntoView({behavior:'smooth'})}
 $('fSt').onchange=e=>{filtroStatus=e.target.value;render()};
 $('q').oninput=()=>renderDet();
@@ -410,9 +621,9 @@ function renderDet(){
   const r=filtrados();
   $('detInfo').innerHTML=`${fmt(r.length)} pedido(s)`+(filtroStatus?` · filtro: <b>${esc(NOMEF[filtroStatus]||filtroStatus)}</b> <a href="#" id="lnkLimpa">limpar filtro</a>`:'');
   const l=$('lnkLimpa');if(l)l.onclick=e=>{e.preventDefault();filtroStatus='';render()};
-  const badge=s=>`<span class="badge ${s===FALTA?'falta':ENTREGUE(s)?'ent':/troca/i.test(s)?'troca':''}">${esc(s)}</span>`;
+  const badge=s=>`<span class="badge ${s===FALTA?'falta':ENTREGUE(s)?'ent':INSUC(s)?'insu':/troca/i.test(s)?'troca':''}">${esc(s)}</span>`;
   $('tDet').innerHTML=`<thead><tr>${DCOLS.map(([k,n])=>`<th data-k="${k}">${n}${sortCol===k?(sortAsc?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>`+
-    (r.length?r.map(d=>`<tr class="${d.situacao===FALTA?'falta':''}">${DCOLS.map(([k])=>`<td>${k==='status'?badge(d[k]):esc(d[k])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${DCOLS.length}" class="empty">Nenhum pedido.</td></tr>`)+'</tbody>';
+    (r.length?r.map(d=>`<tr class="${d.situacao===FALTA?'falta':INSUC(d.status)?'insu':''}">${DCOLS.map(([k])=>`<td>${k==='status'?badge(d[k]):esc(d[k])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${DCOLS.length}" class="empty">Nenhum pedido.</td></tr>`)+'</tbody>';
   document.querySelectorAll('#tDet th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortCol===k)sortAsc=!sortAsc;else{sortCol=k;sortAsc=true}renderDet()});
 }
 $('btnXls').onclick=()=>{
@@ -424,13 +635,16 @@ $('btnXls').onclick=()=>{
 document.querySelectorAll('[data-img]').forEach(b=>b.onclick=async()=>{
   const el=$(b.dataset.img);const btns=el.querySelectorAll('button');btns.forEach(x=>x.style.visibility='hidden');
   const tws=el.querySelectorAll('.tw');tws.forEach(t=>{t.dataset.mh=t.style.maxHeight;t.style.maxHeight='none';t.style.overflow='visible'});
-  try{const cv=await html2canvas(el,{backgroundColor:'#ffffff',scale:2});
+  try{const cv=await html2canvas(el,{backgroundColor:getComputedStyle(document.documentElement).getPropertyValue('--card').trim()||'#ffffff',scale:2});
     cv.toBlob(async blob=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('Imagem copiada! Cole no WhatsApp (Ctrl+V).')}
       catch(e){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vencendo_hoje.png';a.click();toast('Imagem baixada para enviar no WhatsApp.')}});}
   finally{btns.forEach(x=>x.style.visibility='');tws.forEach(t=>{t.style.maxHeight=t.dataset.mh;t.style.overflow=''})}
 });
 
-BASE=load(K_BASE);PED=load(K_PED);render();
+function atualizaTema(){const d=document.documentElement.classList.contains('dark');$('btnTema').textContent=d?'☀️ Tema claro':'🌙 Tema escuro'}
+$('btnTema').onclick=()=>{const d=document.documentElement.classList.toggle('dark');try{localStorage.setItem('vhConf_tema',d?'escuro':'claro')}catch(e){}atualizaTema()};
+atualizaTema();
+BASE=load(K_BASE);PED=load(K_PED);render();renderHist();
 </script>
 </body>
 </html>
