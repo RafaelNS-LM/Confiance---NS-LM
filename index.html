@@ -215,8 +215,8 @@ th.nosort{cursor:default}th.nosort:after{content:""}
     <div class="tw" style="max-height:420px"><table class="pv" id="tCid"></table></div>
   </div>
   <div class="box" id="entBox">
-    <h2>Pendentes por entregador <button class="btn sec" data-img="entBox">Enviar imagem (WhatsApp)</button></h2>
-    <div class="st" style="margin:-4px 0 8px">Clique em um entregador para ver os pedidos.</div>
+    <h2>Pendentes em rota por entregador <button class="btn sec" data-img="entBox">Enviar imagem (WhatsApp)</button></h2>
+    <div class="st" style="margin:-4px 0 8px">Somente pedidos em rota (sem insucessos — esses estão no painel de Insucessos). Clique em um entregador para ver os pedidos.</div>
     <div class="tw" style="max-height:420px"><table class="pv clk" id="tEnt"></table></div>
   </div>
 </section>
@@ -403,8 +403,8 @@ function render(){
   const cid={};DADOS.forEach(d=>{const c=d.cidade||'(sem cidade)';cid[c]=cid[c]||{t:0,e:0,p:0,f:0};cid[c].t++;if(d.situacao===FALTA)cid[c].f++;else if(ENTREGUE(d.status))cid[c].e++;else cid[c].p++;});
   renderCid(cid,{t:tot,e:ent,p:pend,f:falta});
   // entregador
-  const en={};DADOS.filter(d=>d.situacao!==FALTA&&!ENTREGUE(d.status)).forEach(d=>{const n=d.entregador||'(sem entregador)';en[n]=en[n]||{t:0,s:{}};en[n].t++;en[n].s[d.status]=(en[n].s[d.status]||0)+1;});
-  renderEntTab(en,pend);
+  const en={};DADOS.filter(d=>d.situacao!==FALTA&&!ENTREGUE(d.status)&&!INSUC(d.status)).forEach(d=>{const n=d.entregador||'(sem entregador)';en[n]=en[n]||{t:0,s:{}};en[n].t++;en[n].s[d.status]=(en[n].s[d.status]||0)+1;});
+  renderEntTab(en,Object.values(en).reduce((a,v)=>a+v.t,0));
   renderEntDet();
   renderIns();
   renderMot();
@@ -535,7 +535,7 @@ $('insXls').onclick=()=>xls(ICOLS,ordenar('tInsDet',insFiltrados(insRows())),'In
 // ---------- entregador selecionado ----------
 let entSel='';
 const ECOLS=[['pedido','Pedido'],['cliente','Pedido Cliente'],['cidade','Cidade'],['status','Status (Tipo)'],['captura','Data Captura'],['romaneio','Romaneio'],['nf','Nota Fiscal']];
-function entRows(){return DADOS.filter(d=>d.situacao!==FALTA&&!ENTREGUE(d.status)&&(d.entregador||'(sem entregador)')===entSel)}
+function entRows(){return DADOS.filter(d=>d.situacao!==FALTA&&!ENTREGUE(d.status)&&!INSUC(d.status)&&(d.entregador||'(sem entregador)')===entSel)}
 // ---------- ordenação genérica das tabelas ----------
 const SORT={};
 function sortVal(v){v=String(v??'').trim();let m=v.match(/^(\d{2})\/(\d{2})\/(\d{2,4})(?:\s+(\d{2}):(\d{2}))?/);
@@ -556,7 +556,7 @@ function renderEntDet(){
   const box=$('entDetBox');if(!entSel){box.classList.add('hidden');return}
   const r=entRows();if(!r.length){entSel='';box.classList.add('hidden');return}
   box.classList.remove('hidden');
-  $('entDetTit').textContent=`Pedidos pendentes – ${entSel} (${r.length})`;
+  $('entDetTit').textContent=`Pedidos em rota – ${entSel} (${r.length})`;
   $('tEntDet').innerHTML=tabela(ECOLS,r,'tEntDet',renderEntDet);
 }
 $('entDetClose').onclick=()=>{entSel='';render()};
